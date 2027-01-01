@@ -20,7 +20,7 @@ Page publiée : <https://claude.ai/artifact/CVZohgFf6ke9QEorWvQxKk>
 | Projection | **Lambert-93 (EPSG:2154)**, implémentée à la main dans `build/geo.py` |
 | Communes | **34 746**, toutes cherchables |
 | Villes portées | **988** (plus de 10 000 hab.), avec bannière, population et secteur de spécialisation |
-| Lentilles | **34** variables thématiques recolorant les casiers |
+| Lentilles | **42** variables thématiques recolorant les casiers, dont 8 économiques |
 | Merveilles | **11 168** monuments historiques, en 12 catégories |
 | Ressources | **1 716** installations électriques, 8 filières |
 | Outre-mer | 5 encarts : Guadeloupe, Martinique, Guyane, La Réunion, Mayotte |
@@ -84,6 +84,7 @@ clim.py + clim_emit.py             lentilles climatiques
 mh.py                              merveilles (Mérimée)
 siqo.py                            terroirs (INAO)
 clc.py + terr_emit.py              occupation du sol (Corine Land Cover)
+eco.py                             système économique (emploi par secteur NAF A38)
 dom_grid.py, dom_elev2.py, dom_emit.py   les cinq encarts d'outre-mer
 ```
 

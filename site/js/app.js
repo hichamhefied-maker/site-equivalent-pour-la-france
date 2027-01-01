@@ -516,6 +516,63 @@ function specLine(c) {
     nf1.format(natShare[c.spec] * 100) + "\u202f% dans l'ensemble des villes de la carte.</p>";
 }
 
+// ------------------------------------------------------- systeme economique
+// Tout vient de l'emploi au lieu de travail par secteur (NAF A38, INSEE 2023).
+// natShare est calcule par buildCitySpec a partir des 988 villes ; pour les
+// departements on utilise le quotient de localisation precalcule dans nation.eco.
+var ECOG = [
+  { k: "manuf", nom: "Industrie", emo: "\ud83c\udfed", col: "#d9823b",
+    sect: ["agro", "industrie", "transport_mat"] },
+  { k: "batiment", nom: "Construction & \u00e9nergie", emo: "\ud83c\udfd7", col: "#b98b55",
+    sect: ["construction", "energie"] },
+  { k: "marchand", nom: "Commerce, transport, tourisme", emo: "\ud83d\uded2", col: "#e0a24f",
+    sect: ["commerce", "transports", "hcr"] },
+  { k: "metro", nom: "Information, finance, \u00e9tudes", emo: "\ud83d\udd2c", col: "#4fa3e0",
+    sect: ["information", "finance", "scientifique", "immobilier", "soutien"] },
+  { k: "public", nom: "Administration, \u00e9cole, sant\u00e9", emo: "\ud83c\udfdb", col: "#8aa894",
+    sect: ["public", "enseignement", "sante"] },
+  { k: "agri", nom: "Agriculture", emo: "\ud83c\udf3e", col: "#7fbf3f", sect: ["agriculture"] },
+  { k: "autres", nom: "Arts et autres services", emo: "\ud83c\udfad", col: "#c77fd0",
+    sect: ["arts", "autres"] }
+];
+function ecoMix(jobs) {
+  var tot = 0, k;
+  for (k in jobs) tot += jobs[k];
+  if (!tot) return null;
+  return ECOG.map(function (G) {
+    var v = 0;
+    G.sect.forEach(function (x) { v += jobs[x] || 0; });
+    return { G: G, v: v, p: 100 * v / tot };
+  }).sort(function (a, b) { return b.v - a.v; });
+}
+// Profil economique d'un territoire : emplois, repartition, specialisation.
+function ecoBlock(jobs, emplois, pop, deptCode) {
+  if (!jobs || !nation) return "";
+  var mix = ecoMix(jobs);
+  if (!mix) return "";
+  var tot = emplois || mix.reduce(function (a, b) { return a + b.v; }, 0);
+  var h = "<h3>\u00c9conomie</h3>";
+  if (pop) h += "<div class='ecohead'><span><b>" + fmt(Math.round(tot)) + "</b> emplois</span>" +
+    "<span><b>" + nf1.format(100 * tot / pop) + "</b> pour 100 hab.</span></div>";
+  var sp = deptCode && nation.eco && nation.eco.spec && nation.eco.spec[deptCode];
+  if (sp) {
+    var S = SECT[sp[0]] || ["\u25c6", nation.industries[sp[0]] || sp[0]];
+    h += "<div class='spec'><i>" + S[0] + "</i><b>" + (nation.industries[sp[0]] || S[1]) + "</b>" +
+      "<em>" + nf1.format(sp[1]) + "\u00d7 la moyenne</em></div>";
+  }
+  h += "<div class='ecomix'>";
+  mix.forEach(function (m) {
+    if (m.p < 0.6) return;
+    h += "<div class='ecorow'><i>" + m.G.emo + "</i><b>" + m.G.nom + "</b>" +
+      "<span class='ecobar'><u style='width:" + m.p.toFixed(1) + "%;background:" + m.G.col + "'></u></span>" +
+      "<em>" + nf1.format(m.p) + "\u202f%</em></div>";
+  });
+  h += "</div><p class='muted'>Emploi au lieu de travail par secteur (NAF A38), " +
+    "INSEE, recensement 2023. La sp\u00e9cialisation compare la part du secteur ici \u00e0 " +
+    "sa part dans l'emploi national.</p>";
+  return h;
+}
+
 // ------------------------------------------------- noms des territoires (filigrane)
 // Les noms sont posés au pôle d'inaccessibilité de chaque territoire : le casier
 // le plus loin de toute frontière, trouvé par un parcours en largeur depuis le bord.
@@ -1348,7 +1405,7 @@ function openCity(c) {
   body += yieldCards(c.yields);
   body += statBlock(c.stats);
   body += elecBlock(c.stats && c.stats.elec);
-  body += specLine(c);
+  body += ecoBlock(c.jobs, c.emplois, c.population, null) + specLine(c);
   body += jobList(c.jobs);
   body += "<h3>Situation</h3><div class='chips'><span class='chip' data-dept='" + c.dept + "'>" +
     d.nom + " (" + d.code + ")</span><span class='chip'>" + W.regions[d.reg].nom + "</span></div>";
@@ -1378,6 +1435,7 @@ function openDept(di, cell) {
   body += yieldCards(d.yields);
   body += statBlock(d.stats);
   body += elecBlock(d.stats && d.stats.elec);
+  body += ecoBlock(d.jobs, d.emplois, d.population, d.code);
   body += jobList(d.jobs);
   var top = cities.filter(function (c) { return c.dept === di; })
     .sort(function (a, b) { return b.population - a.population; }).slice(0, 7);
@@ -1665,8 +1723,8 @@ function setLens(id) {
   cache.key = "";
   buildLensDock(); buildLegend(); requestDraw(); pushHash();
 }
-var QUICK = ["densite", "niveau_vie", "vignoble", "t2_2022", "evolution"];
-var DOCKNAME = { niveau_vie: "Niveau de vie", vignoble: "Vignoble",
+var QUICK = ["densite", "emploi_dens", "niveau_vie", "vignoble", "t2_2022", "evolution"];
+var DOCKNAME = { niveau_vie: "Niveau de vie", vignoble: "Vignoble", emploi_dens: "Emplois",
   t2_2022: "\u00c9lections 2022", evolution: "\u00c9volution",
   temperature: "Temp\u00e9rature", monuments: "Monuments" };
 function lensById(id) { return (lensFile ? lensFile.lenses : []).filter(function (x) { return x.id === id; })[0]; }
@@ -2201,6 +2259,85 @@ function buildPedia() {
       "Toutes sont dans la recherche : tapez un nom de château ou d'abbaye.</p>";
     return t;
   } });
+  if (nation && nation.eco) PEDIA.push({ id: "eco", t: "\u00c9conomie", html: function () {
+    var E = nation.eco, t = "";
+    t += "<h2>\u00c9conomie</h2><p>La France m\u00e9tropolitaine compte <b>" + fmt(E.emplois) +
+      "</b> emplois au lieu de travail, soit <b>" + nf1.format(E.actifs_pour_100) +
+      "</b> pour 100 habitants. Tout ce qui suit vient d'une seule source : le recensement " +
+      "INSEE 2023, emploi par secteur d'activit\u00e9 (NAF A38).</p>";
+
+    t += "<h3>O\u00f9 travaille la France</h3><div class='ecomix'>";
+    var mx = E.secteurs[0][1];
+    E.secteurs.forEach(function (r) {
+      t += "<div class='ecorow'><i></i><b>" + (nation.industries[r[0]] || r[0]) + "</b>" +
+        "<span class='ecobar'><u style='width:" + (100 * r[1] / mx).toFixed(1) + "%;background:" +
+        (nation.industry_colors[r[0]] || "#c9a45c") + "'></u></span><em>" + nf1.format(r[2]) + "\u202f%</em></div>";
+    });
+    t += "</div><p class='muted'>Sant\u00e9, commerce et administration font \u00e0 eux trois plus du " +
+      "tiers de l'emploi du pays. L'industrie manufacturi\u00e8re en fait moins d'un dixi\u00e8me.</p>";
+
+    t += "<h3>Les cinq rendements</h3><p>Chaque ville et chaque d\u00e9partement porte cinq rendements, " +
+      "regroupements de ces m\u00eames secteurs. Leur d\u00e9finition pr\u00e9cise est dans la page " +
+      "<b>Rendements</b>.</p><div class='ecomix'>";
+    var ymax = 0;
+    nation.yields.forEach(function (Y) { ymax = Math.max(ymax, nation.national[Y.key] || 0); });
+    nation.yields.forEach(function (Y) {
+      var v = nation.national[Y.key] || 0;
+      t += "<div class='ecorow'><i>" + Y.emoji + "</i><b>" + Y.label + "</b>" +
+        "<span class='ecobar'><u style='width:" + (100 * v / ymax).toFixed(1) + "%;background:" +
+        Y.color + "'></u></span><em>" + fmtc(v) + "</em></div>";
+    });
+    t += "</div>";
+
+    function classement(titre, lensId, cle, suff, note) {
+      var rows = E.tops[cle] || [];
+      if (!rows.length) return "";
+      var h = "<h3>" + titre + "</h3><div class='ecorank'>";
+      var mxv = rows[0][2] || 1;
+      rows.forEach(function (r, i) {
+        h += "<div class='ecorow clic' data-godept='" + r[0] + "' data-golens='" + lensId + "'>" +
+          "<i>" + (i + 1) + "</i><b>" + r[1] + " <span class='muted'>(" + r[0] + ")</span></b>" +
+          "<span class='ecobar'><u style='width:" + (100 * r[2] / mxv).toFixed(1) + "%'></u></span>" +
+          "<em>" + nf1.format(r[2]) + suff + "</em></div>";
+      });
+      h += "</div>" + (note ? "<p class='muted'>" + note + "</p>" : "");
+      return h;
+    }
+    t += classement("Les p\u00f4les d'emploi", "emploi_dens", "emploi_dens", " / 100 hab.",
+      "Paris compte presque autant d'emplois que d'habitants : 1,8 million d'emplois pour " +
+      "2,1 millions de r\u00e9sidents. \u00c0 l'autre bout, l'Aisne, l'Oise et l'Eure en comptent un tiers " +
+      "de ce qu'elles logent d'habitants \u2014 on y habite, on travaille ailleurs. " +
+      "Cliquez une ligne pour y aller.");
+    t += classement("Les d\u00e9partements les plus industriels", "eco_manuf", "eco_manuf", "\u202f%",
+      "Part de l'emploi dans l'industrie manufacturi\u00e8re. Le haut du classement n'est pas " +
+      "dans les anciens bassins mini\u00e8rs mais dans l'Ouest et l'Est ruraux.");
+    t += classement("Les plus agricoles", "eco_agri", "eco_agri", "\u202f%", "");
+    t += classement("Les plus m\u00e9tropolitains", "eco_metro", "eco_metro", "\u202f%",
+      "Information-communication, finance-assurance, \u00e9tudes et ing\u00e9nierie.");
+    t += classement("Les plus touristiques", "eco_tourisme", "eco_tourisme", "\u202f%",
+      "Part de l'h\u00e9bergement et de la restauration : montagne, littoral, Paris.");
+    t += classement("Les plus logistiques", "eco_logistique", "eco_logistique", "\u202f%",
+      "Roissy et le port de Gennevilliers placent le Val-d'Oise et la Seine-Saint-Denis en t\u00eate.");
+    t += classement("O\u00f9 l'emploi public et social p\u00e8se le plus", "eco_public", "eco_public", "\u202f%",
+      "Administration, enseignement, sant\u00e9 et action sociale. Cette part monte l\u00e0 o\u00f9 " +
+      "l'emploi priv\u00e9 est rare : elle mesure autant la pr\u00e9sence publique que l'absence du reste.");
+
+    t += "<h3>Les douze premiers bassins d'emploi</h3><table><tr><th>Commune</th><th>Emplois</th>" +
+      "<th>Pour 100 hab.</th></tr>";
+    E.villes.forEach(function (v) {
+      t += "<tr><td><b>" + v[0] + "</b></td><td>" + fmt(v[1]) + "</td><td>" + fmt(v[2]) + "</td></tr>";
+    });
+    t += "</table><p class='muted'>Emplois de la <b>commune</b>, pas de l'agglom\u00e9ration : " +
+      "La D\u00e9fense est compt\u00e9e \u00e0 Puteaux et Courbevoie, pas \u00e0 Paris.</p>";
+
+    t += "<h3>Ce que ces chiffres ne disent pas</h3><p>" + E.note + " Une commune-dortoir affiche donc " +
+      "peu d'emplois m\u00eame si beaucoup d'actifs y vivent. Rien ici ne mesure la <b>richesse produite</b> : " +
+      "l'INSEE ne publie pas de PIB par d\u00e9partement dans les jeux utilis\u00e9s par cette carte. " +
+      "Un emploi industriel et un emploi de service comptent pour un, quelle que soit leur valeur " +
+      "ajout\u00e9e. Pour le revenu des habitants, voir les lentilles <b>Niveau de vie</b> et " +
+      "<b>Taux de pauvret\u00e9</b>, qui viennent de Filosofi et se lisent au lieu de r\u00e9sidence.</p>";
+    return t;
+  } });
   if (nation && nation.yields) PEDIA.push({ id: "rend", t: "Rendements", html: function () {
     var t = "<h2>Rendements</h2><p>Comme dans un jeu de stratégie, chaque ville et chaque département porte " +
       "cinq rendements. Ici ce ne sont pas des points mais des <b>emplois au lieu de travail</b>, comptés par " +
@@ -2329,6 +2466,16 @@ function openPedia(id) {
   });
   var pg = PEDIA.filter(function (p) { return p.id === pediaPage; })[0] || PEDIA[0];
   body.innerHTML = pg.html();
+  Array.prototype.forEach.call(body.querySelectorAll("[data-godept]"), function (el) {
+    el.onclick = function () {
+      var code = el.dataset.godept, di = -1;
+      W.departements.forEach(function (d, k) { if (d.code === code) di = k; });
+      if (di < 0) return;
+      if (el.dataset.golens) setLens(el.dataset.golens);
+      closeModals();
+      zoomDept(di);
+    };
+  });
   body.scrollTop = 0;
   $("#pedia").hidden = false;
 }
@@ -2344,7 +2491,7 @@ function renderTopbar() {
     nation.yields.forEach(function (Y) {
       var v = nation.national[Y.key];
       if (v === undefined || v === null) return;
-      h += "<div class='y clic' data-pedia='rend' title='" + (Y.description || "").replace(/"/g, "") + "'>" + Y.emoji +
+      h += "<div class='y clic' data-pedia='eco' title='" + (Y.description || "").replace(/"/g, "") + "'>" + Y.emoji +
         " <b>" + (Y.unit === "eur" ? fmtc(v) + " €" : fmtc(v)) + "</b></div>";
     });
   }
@@ -2520,6 +2667,9 @@ function buildDuel() {
 
 // ---------------------------------------------------------------- missions
 var MISSIONS = [
+  { e: "💼", t: "O\u00f9 travaille la France", d: "Les emplois pour 100 habitants : p\u00f4les d'emploi contre d\u00e9partements-dortoirs.", lens: "emploi_dens" },
+  { e: "🧭", t: "Chacun son m\u00e9tier", d: "Le secteur o\u00f9 chaque d\u00e9partement p\u00e8se le plus lourd.", lens: "eco_spec" },
+  { e: "🏭", t: "Ce qui reste d'industrie", d: "La part de l'emploi manufacturier, d\u00e9partement par d\u00e9partement.", lens: "eco_manuf" },
   { e: "🌳", t: "La France foresti\u00e8re", d: "Un tiers du pays est bois\u00e9. O\u00f9, exactement.", lens: "foret" },
   { e: "🌾", t: "Le grenier du pays", d: "Les terres cultiv\u00e9es : labours, vignes, vergers.", lens: "cultures" },
   { e: "🏗", t: "Le b\u00e9ton et le bitume", d: "La part des sols artificialis\u00e9s dans chaque casier.", lens: "urbain" },
