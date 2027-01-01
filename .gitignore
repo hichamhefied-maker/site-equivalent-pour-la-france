@@ -1,0 +1,21 @@
+# Données sources téléchargées (≈740 Mo) : publiques et retéléchargeables
+# par les scripts de build/. Voir README, section « Reconstruire les données ».
+raw/
+
+# Intermédiaires de build, tous régénérables
+build/__pycache__/
+build/*.pkl
+build/*.log
+build/aux7.json
+build/extra.json
+build/elev_cache.json
+build/emp_cache.json
+build/clc_hex.json
+build/clim_hex.json
+build/mh_hex.json
+build/siqo_hex.json
+build/dom_*.json
+
+# Divers
+.DS_Store
+*.swp
