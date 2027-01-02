@@ -1,0 +1,46 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0d1620; font-family: "Inter", sans-serif; }
+    .clip { position: absolute; inset: 0; }
+    #fin-bgi { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #fin-scrim { position: absolute; inset: 0; background: rgba(8,13,19,.88); }
+    #fin-txt { position: absolute; left: 0; top: 228px; width: 1920px; text-align: center; }
+    #fin-h2 { font-family: "EB Garamond", serif; font-size: 72px; font-weight: 600; color: #f2e9d6; line-height: 1.12; }
+    #fin-rule { width: 110px; height: 3px; background: #c9a45c; margin: 36px auto 34px; }
+    #fin-src { font-size: 29px; line-height: 1.95; color: #b6ab95; letter-spacing: .02em; }
+    #fin-src span { color: #e8c98a; }
+    #fin-url { margin-top: 46px; font-size: 31px; color: #e9e2d2; letter-spacing: .04em; }
+    #fin-url i { font-style: normal; color: #7d7466; }
+  </style>
+  <div id="root" data-composition-id="finale" data-width="1920" data-height="1080">
+    <div id="fin-bg" class="clip" data-start="0" data-duration="9.6" data-track-index="0" style="z-index:1">
+      <img id="fin-bgi" src="assets/national.png" alt="" />
+    </div>
+    <div id="fin-sc" class="clip" data-start="0" data-duration="9.6" data-track-index="1" style="z-index:2">
+      <div id="fin-scrim"></div>
+    </div>
+    <div id="fin-w" class="clip" data-start="0.2" data-duration="9.4" data-track-index="2" style="z-index:3">
+      <div id="fin-txt">
+        <h2 id="fin-h2">Rien n'est inventé.<br />Tout vient de données publiques.</h2>
+        <div id="fin-rule"></div>
+        <div id="fin-src">
+          <span>INSEE</span> · recensement 2023 et Filosofi<br />
+          <span>Ministère de l'Intérieur</span> · présidentielle 2022 &nbsp;&nbsp;<span>Météo-France</span> · normales 1991-2020<br />
+          <span>IGN</span> et <span>Copernicus</span> · relief et occupation du sol &nbsp;&nbsp;<span>INAO</span> · appellations<br />
+          <span>Ministère de la Culture</span> · base Mérimée &nbsp;&nbsp;<span>ODRÉ</span> · installations électriques
+        </div>
+        <div id="fin-url">claude.ai/artifact/CVZohgFf6ke9QEorWvQxKk</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#fin-bgi", { scale: 1.05, transformOrigin: "50% 50%" }, { scale: 1, duration: 9.6, ease: "none" }, 0);
+    tl.fromTo("#fin-h2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.25);
+    tl.fromTo("#fin-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 0.8);
+    tl.fromTo("#fin-src", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 1.1);
+    tl.fromTo("#fin-url", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 1.9);
+    tl.to("#fin-txt", { opacity: 0, duration: 0.5, ease: "power2.in" }, 8.9);
+    window.__timelines["finale"] = tl;
+  </script>
+</template>

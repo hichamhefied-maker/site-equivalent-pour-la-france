@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0d1620; font-family: "Inter", sans-serif; }
+    .clip { position: absolute; inset: 0; }
+    .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: contain; }
+    #ouv-scrim { position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(8,13,19,.94) 0%, rgba(8,13,19,.84) 44%, rgba(8,13,19,.26) 100%); }
+    #ouv-txt { position: absolute; left: 200px; top: 352px; width: 1060px; }
+    #ouv-rule { width: 96px; height: 3px; background: #c9a45c; margin-bottom: 30px; }
+    #ouv-h1 { font-family: "EB Garamond", serif; font-size: 126px; font-weight: 600;
+      color: #f2e9d6; letter-spacing: -.012em; line-height: 1; }
+    #ouv-sub { margin-top: 26px; font-size: 33px; line-height: 1.42; color: #c8bda7; max-width: 880px; }
+    #ouv-kick { margin-top: 38px; font-size: 22px; letter-spacing: .22em; text-transform: uppercase; color: #9b917e; }
+  </style>
+  <div id="root" data-composition-id="ouverture" data-width="1920" data-height="1080">
+    <video id="ouv-v" class="clip shot" data-start="0" data-duration="4" data-track-index="0"
+           src="assets/intro.mp4" muted playsinline style="z-index:1"></video>
+    <div id="ouv-hold" class="clip" data-start="3.9" data-duration="1.1" data-track-index="0" style="z-index:2">
+      <img id="ouv-holdi" class="shot" src="assets/intro_fin.png" alt="" />
+    </div>
+    <div id="ouv-sc" class="clip" data-start="0" data-duration="5" data-track-index="1" style="z-index:3">
+      <div id="ouv-scrim"></div>
+    </div>
+    <div id="ouv-w" class="clip" data-start="0.3" data-duration="4.7" data-track-index="2" style="z-index:4">
+      <div id="ouv-txt">
+        <div id="ouv-rule"></div>
+        <h1 id="ouv-h1">franceciv</h1>
+        <p id="ouv-sub">La France entière, métropole et outre-mer, dessinée comme le plateau d'un jeu de stratégie.</p>
+        <div id="ouv-kick" data-layout-ignore>Une carte, rien que des données publiques</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ouv-holdi", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 3.9);
+    tl.fromTo("#ouv-rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 0.35);
+    tl.fromTo("#ouv-h1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.5);
+    tl.fromTo("#ouv-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.95);
+    tl.fromTo("#ouv-kick", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 1.5);
+    tl.to("#ouv-txt", { opacity: 0, duration: 0.45, ease: "power2.in" }, 4.45);
+    window.__timelines["ouverture"] = tl;
+  </script>
+</template>

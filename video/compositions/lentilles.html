@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0d1620; font-family: "Inter", sans-serif; }
+    .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: contain; }
+    .clip { position: absolute; inset: 0; }
+    .cap { position: absolute; left: 180px; top: 116px; max-width: 1020px;
+      background: rgba(12,19,27,.9); border: 1px solid rgba(201,164,92,.4); border-radius: 12px;
+      padding: 22px 30px 24px; color: #e9e2d2; font-size: 29px; line-height: 1.36;
+      box-shadow: 0 16px 44px rgba(0,0,0,.6); }
+    .cap .t { display: block; font-size: 22px; letter-spacing: .2em; text-transform: uppercase;
+      color: #a89f8c; margin-bottom: 10px; }
+    .cap b { font-family: "EB Garamond", serif; font-weight: 600; color: #e8c98a;
+      font-size: 34px; letter-spacing: .01em; }
+
+    .lw img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="lentilles" data-width="1920" data-height="1080">
+    <div id="len0" class="clip lw" data-start="0"  data-duration="2.4" data-track-index="0" style="z-index:1"><img id="len0i" src="assets/lens-relief.png" alt="" /></div>
+    <div id="len1" class="clip lw" data-start="2"  data-duration="2.4" data-track-index="0" style="z-index:2"><img id="len1i" src="assets/lens-densite.png" alt="" /></div>
+    <div id="len2" class="clip lw" data-start="4"  data-duration="2.4" data-track-index="0" style="z-index:3"><img id="len2i" src="assets/lens-niveau_vie.png" alt="" /></div>
+    <div id="len3" class="clip lw" data-start="6"  data-duration="2.4" data-track-index="0" style="z-index:4"><img id="len3i" src="assets/lens-t2_2022.png" alt="" /></div>
+    <div id="len4" class="clip lw" data-start="8"  data-duration="2.4" data-track-index="0" style="z-index:5"><img id="len4i" src="assets/lens-vignoble.png" alt="" /></div>
+    <div id="len5" class="clip lw" data-start="10" data-duration="2"   data-track-index="0" style="z-index:6"><img id="len5i" src="assets/lens-emploi_dens.png" alt="" /></div>
+    <div id="len-capw" class="clip" data-start="0.3" data-duration="11.4" data-track-index="1" style="z-index:9">
+      <div class="cap" id="len-cap">
+        <span class="t" data-layout-ignore>Les lentilles</span>
+        <b>42</b> variables recolorient la carte :<br />densité, niveau de vie, élections, vignoble, emploi.
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    [2, 4, 6, 8, 10].forEach(function (t, i) {
+      tl.fromTo("#len" + (i + 1) + "i", { opacity: 0 }, { opacity: 1, duration: 0.42, ease: "power1.inOut" }, t);
+    });
+    tl.fromTo("#len-cap", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.3);
+    tl.to("#len-cap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 11.3);
+    window.__timelines["lentilles"] = tl;
+  </script>
+</template>

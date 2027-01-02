@@ -19,3 +19,10 @@ build/dom_*.json
 # Divers
 .DS_Store
 *.swp
+
+# film de demonstration : intermediaires refabriques par video/capture/
+video/capture/frames/
+video/assets/
+video/.hyperframes/
+video/node_modules/
+video/*.mp4
